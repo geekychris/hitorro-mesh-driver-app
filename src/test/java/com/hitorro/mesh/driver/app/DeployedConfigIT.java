@@ -75,7 +75,7 @@ hitorro:
                 Path.of(System.getProperty("java.home"), "bin", "java").toString(),
                 "-Duser.home=" + home, "-Dhitorro.agent.home=" + home.resolve("agent")));
         cmd.addAll(List.of("-Dloader.path=" + home.resolve("lib"), "-cp", jar, "org.springframework.boot.loader.launch.PropertiesLauncher"));
-        cmd.addAll(List.of("--spring.config.location=file:" + config, "--server.port=" + port));
+        cmd.addAll(List.of("--spring.config.location=file:" + config, "--server.port=" + port, "--hitorro.mesh.security.token=it-token"));
         ProcessBuilder pb = new ProcessBuilder(cmd).redirectErrorStream(true).redirectOutput(log.toFile());
         pb.environment().put("SPRING_HTTP_CONVERTERS_PREFERREDJSONMAPPER", "jackson2");
         pb.environment().put("MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE", "health,info,metrics,prometheus");
@@ -99,10 +99,10 @@ hitorro:
             assertThat(p.isAlive()).as("app process alive; log:%n%s", out).isTrue();
             assertThat(health).isEqualTo("{\"status\":\"UP\",\"groups\":[\"liveness\",\"readiness\"]}");
             HttpResponse<String> r = http.send(HttpRequest.newBuilder(
-                    URI.create("http://127.0.0.1:" + port + "/mesh/queries/explain?sql=garbage")).build(), HttpResponse.BodyHandlers.ofString());
+                    URI.create("http://127.0.0.1:" + port + "/mesh/queries/explain?sql=garbage")).header("Authorization", "Bearer it-token").build(), HttpResponse.BodyHandlers.ofString());
             assertThat(r.statusCode()).isEqualTo(400);
             assertThat(r.body()).isEqualTo("{\"error\":\"could not identify a source table in FROM clause: garbage\"}");
-            r = http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/no/such/path")).build(),
+            r = http.send(HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/no/such/path")).header("Authorization", "Bearer it-token").build(),
                     HttpResponse.BodyHandlers.ofString());
             assertThat(r.statusCode()).isEqualTo(404);
             assertThat(r.body()).matches("\\{\"timestamp\":\"\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}\\+00:00\","

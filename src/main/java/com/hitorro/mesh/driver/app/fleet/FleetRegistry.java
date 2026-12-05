@@ -88,9 +88,13 @@ public final class FleetRegistry {
         return p;
     }
 
-    /** JDWP agent arg for a member — attach with jdb / IntelliJ Remote JVM Debug. */
+    /**
+     * JDWP agent arg for a member — attach with jdb / IntelliJ Remote JVM Debug.
+     * Always bound to loopback: JDWP is unauthenticated remote code execution, so it must never
+     * listen on all interfaces (HITORRO-20). Remote debugging goes through a port-forward.
+     */
     public static String jdwpArg(FleetMember m) {
-        return "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:" + m.debugPort();
+        return "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:" + m.debugPort();
     }
 
     public static FleetMember byName(String name) {

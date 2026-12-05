@@ -42,6 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "hitorro.mesh.datasets.auto-register=false",
         "hitorro.fleet.health.enabled=false",
         "hitorro.mesh.runtime.reconcile.enabled=false",
+        "hitorro.mesh.security.token=test-token",
 })
 @AutoConfigureMockMvc
 @Import(MeshDriverApplicationTest.JsonNodeProbeController.class)
@@ -89,7 +90,7 @@ class MeshDriverApplicationTest {
 
     @Test
     void jsonNodeIsWrittenAsPlainJson() throws Exception {
-        mockMvc.perform(get("/test/jackson2/node"))
+        mockMvc.perform(get("/test/jackson2/node").header("Authorization", "Bearer test-token"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(content().json(JsonNodeProbeController.DOC, JsonCompareMode.STRICT))
@@ -101,7 +102,7 @@ class MeshDriverApplicationTest {
         String expected = "{\"queryId\":\"q-1\",\"assignedAgents\":[\"agent-1\"],\"rowCount\":1,"
                 + "\"rows\":[" + JsonNodeProbeController.DOC + "],"
                 + "\"timedOut\":false,\"attempts\":1,\"rewrittenSql\":null}";
-        mockMvc.perform(get("/test/jackson2/query-response"))
+        mockMvc.perform(get("/test/jackson2/query-response").header("Authorization", "Bearer test-token"))
                 .andExpect(status().isOk())
                 .andExpect(content().json(expected, JsonCompareMode.STRICT))
                 .andExpect(content().string(not(containsString("nodeType"))));
