@@ -58,7 +58,7 @@ public class FleetProcessManager {
 
         List<String> cmd = new ArrayList<>();
         cmd.add(javaBin());
-        if (jdwpEnabled) cmd.add(FleetRegistry.jdwpArg(m));   // opt-in; loopback only
+        cmd.addAll(FleetRegistry.jdwpArgs(m, jdwpEnabled));   // opt-in; loopback only
         // Mirror HT_BIN from the member's defaultEnv onto sysprops so
         // hitorro-core EnvCore.getBin() picks it up on either surface —
         // some type-system paths consult sysprops directly.

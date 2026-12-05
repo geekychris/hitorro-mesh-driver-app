@@ -97,6 +97,11 @@ public final class FleetRegistry {
         return "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:" + m.debugPort();
     }
 
+    /** JVM debug flags for a child: empty unless JDWP is explicitly enabled (HITORRO-20). */
+    public static List<String> jdwpArgs(FleetMember m, boolean enabled) {
+        return enabled ? List.of(jdwpArg(m)) : List.of();
+    }
+
     public static FleetMember byName(String name) {
         return all().stream().filter(m -> m.name().equals(name)).findFirst().orElse(null);
     }

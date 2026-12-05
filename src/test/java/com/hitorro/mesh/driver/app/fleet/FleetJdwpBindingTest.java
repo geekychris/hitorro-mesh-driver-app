@@ -21,4 +21,12 @@ class FleetJdwpBindingTest {
         assertThat(arg).doesNotContain("address=*:");
         assertThat(arg).contains("address=127.0.0.1:5005");
     }
+
+    @Test
+    void jdwpArgs_offUnlessExplicitlyEnabled() {
+        var m = new FleetRegistry.FleetMember(
+                "x", "x", 8080, 5005, "/health", List.of(), Map.of(), List.of());
+        assertThat(FleetRegistry.jdwpArgs(m, false)).isEmpty();
+        assertThat(FleetRegistry.jdwpArgs(m, true)).containsExactly(FleetRegistry.jdwpArg(m));
+    }
 }
