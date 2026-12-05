@@ -156,7 +156,7 @@ public class FleetController {
         out.put("pid", rt.getPid());
         if (jdwp == null) {
             out.put("jdwpEnabled", false);
-            out.put("hint", "Re-launch driver with -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5085 to enable Remote JVM Debug.");
+            out.put("hint", "Re-launch driver with -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:5085 to enable Remote JVM Debug.");
             return ResponseEntity.ok(out);
         }
         out.put("jdwpEnabled", true);

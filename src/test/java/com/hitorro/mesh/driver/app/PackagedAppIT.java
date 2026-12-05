@@ -83,7 +83,7 @@ class PackagedAppIT {
             assertThat(p.isAlive()).as("app process alive; log:%n%s", out).isTrue();
             assertThat(health).isEqualTo("{\"status\":\"UP\",\"groups\":[\"liveness\",\"readiness\"]}");
             HttpResponse<String> r = http.send(HttpRequest.newBuilder(
-                    URI.create("http://127.0.0.1:" + port + JSON_PATH)).build(), HttpResponse.BodyHandlers.ofString());
+                    URI.create("http://127.0.0.1:" + port + JSON_PATH)).header("Authorization", "Bearer it-token").build(), HttpResponse.BodyHandlers.ofString());
             assertThat(r.statusCode()).isEqualTo(JSON_STATUS);
             assertThat(r.body()).isEqualTo(JSON_BODY);
         } finally {
@@ -95,7 +95,7 @@ class PackagedAppIT {
     /** Offline: in-memory transport, no dataset auto-registration, no fleet probes. */
     static final List<String> ARGS = List.of("--hitorro.mesh.driver.transport=inmemory",
             "--hitorro.mesh.datasets.auto-register=false", "--hitorro.fleet.health.enabled=false",
-            "--hitorro.mesh.runtime.reconcile.enabled=false");
+            "--hitorro.mesh.runtime.reconcile.enabled=false", "--hitorro.mesh.security.token=it-token");
     static final String JSON_PATH = "/mesh/queries/explain?sql=garbage";
     static final int JSON_STATUS = 400;
     static final String JSON_BODY = "{\"error\":\"could not identify a source table in FROM clause: garbage\"}";

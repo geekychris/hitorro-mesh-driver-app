@@ -88,9 +88,18 @@ public final class FleetRegistry {
         return p;
     }
 
-    /** JDWP agent arg for a member — attach with jdb / IntelliJ Remote JVM Debug. */
+    /**
+     * JDWP agent arg for a member — attach with jdb / IntelliJ Remote JVM Debug.
+     * Always bound to loopback: JDWP is unauthenticated remote code execution, so it must never
+     * listen on all interfaces (HITORRO-20). Remote debugging goes through a port-forward.
+     */
     public static String jdwpArg(FleetMember m) {
-        return "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:" + m.debugPort();
+        return "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:" + m.debugPort();
+    }
+
+    /** JVM debug flags for a child: empty unless JDWP is explicitly enabled (HITORRO-20). */
+    public static List<String> jdwpArgs(FleetMember m, boolean enabled) {
+        return enabled ? List.of(jdwpArg(m)) : List.of();
     }
 
     public static FleetMember byName(String name) {
@@ -148,7 +157,6 @@ public final class FleetRegistry {
                 .collect(Collectors.joining("\n"));
         String argsBlock = Stream.concat(
                 Stream.of(
-                    "- " + quote(jdwpArg(m)),
                     "- \"-jar\"",
                     "- \"/opt/hitorro/" + m.name() + ".jar\""),
                 m.defaultArgs().stream().map(a -> "- " + quote(a))
@@ -181,8 +189,6 @@ public final class FleetRegistry {
                           ports:
                             - containerPort: %d
                               name: rest
-                            - containerPort: %d
-                              name: jdwp
                           readinessProbe:
                             httpGet: { path: %s, port: rest }
                             initialDelaySeconds: 5
@@ -214,18 +220,13 @@ public final class FleetRegistry {
                     - name: rest
                       port: %d
                       targetPort: rest
-                    - name: jdwp
-                      port: %d
-                      targetPort: jdwp
-                # Debug: kubectl port-forward svc/hitorro-%s %d:%d — then attach IntelliJ Remote JVM Debug to localhost:%d
                 """.formatted(
                 m.name(), m.name(), m.name(),
                 m.name(), m.name(), m.name(), m.name(),
                 m.name(), m.name(),
-                argsBlock, envBlock, m.defaultPort(), m.debugPort(),
+                argsBlock, envBlock, m.defaultPort(),
                 m.healthPath(),
-                m.name(), m.name(), m.name(), m.defaultPort(), m.debugPort(),
-                m.name(), m.debugPort(), m.debugPort(), m.debugPort());
+                m.name(), m.name(), m.name(), m.defaultPort());
     }
 
     /**
@@ -238,7 +239,6 @@ public final class FleetRegistry {
                 .collect(Collectors.joining("\n"));
         String argsBlock = Stream.concat(
                 Stream.of(
-                    "- " + quote(jdwpArg(m)),
                     "- \"-jar\"",
                     "- \"${HITORRO_JARS}/" + m.name() + ".jar\""),
                 m.defaultArgs().stream().map(a -> "- " + quote(a))
@@ -267,9 +267,6 @@ public final class FleetRegistry {
                     - name: rest
                       port: %d
                       protocol: tcp
-                    - name: jdwp
-                      port: %d
-                      protocol: tcp
                   capabilities:
                     - hitorro-fleet-%s
                   resources:
@@ -288,14 +285,12 @@ public final class FleetRegistry {
                         port: %d
                       intervalSec: 3
                       timeoutSec: 2
-                # Debug: orion port-forward svc/hitorro-%s %d:%d — then attach IntelliJ Remote JVM Debug to localhost:%d
                 """.formatted(
                 m.name(), m.name(),
                 m.name(), m.name(),
-                argsBlock, envBlock, m.defaultPort(), m.debugPort(),
+                argsBlock, envBlock, m.defaultPort(),
                 m.name(), m.defaultPort(),
-                m.healthPath(), m.defaultPort(),
-                m.name(), m.debugPort(), m.debugPort(), m.debugPort());
+                m.healthPath(), m.defaultPort());
     }
 
     /** Materialize a local-dev launch command for a fleet member (JDWP on). */

@@ -37,6 +37,10 @@ public class FleetProcessManager {
 
     public record Handle(String name, long pid, Instant startedAt, Path logFile, Process process) {}
 
+    /** JDWP on spawned children is opt-in (HITORRO-20); when on it binds 127.0.0.1 only. */
+    @org.springframework.beans.factory.annotation.Value("${hitorro.fleet.jdwp.enabled:false}")
+    private boolean jdwpEnabled;
+
     public FleetProcessManager() {
         try { Files.createDirectories(LOG_DIR); } catch (IOException e) {
             log.warn("Cannot create fleet log dir {}: {}", LOG_DIR, e.getMessage());
@@ -54,7 +58,7 @@ public class FleetProcessManager {
 
         List<String> cmd = new ArrayList<>();
         cmd.add(javaBin());
-        cmd.add(FleetRegistry.jdwpArg(m));   // JDWP always on for driver-spawned fleet members
+        cmd.addAll(FleetRegistry.jdwpArgs(m, jdwpEnabled));   // opt-in; loopback only
         // Mirror HT_BIN from the member's defaultEnv onto sysprops so
         // hitorro-core EnvCore.getBin() picks it up on either surface —
         // some type-system paths consult sysprops directly.

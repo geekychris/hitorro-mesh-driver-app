@@ -4721,7 +4721,7 @@ function driverRowHtml(d) {
             ? '<span style="color:var(--ins-color,#4c9);">●</span>'
             : '<span style="color:var(--muted-color,#888);">○</span>'}
          <small class="meta">jdb / IntelliJ</small></a>`
-    : `<small class="meta" title="Restart driver with -agentlib:jdwp=...address=*:5085 to enable">not enabled</small>`;
+    : `<small class="meta" title="Restart driver with -agentlib:jdwp=...address=127.0.0.1:5085 to enable">not enabled</small>`;
   return `<tr style="background:rgba(0,120,255,0.03);">
     <td><b>mesh-driver</b><br><small class="meta">this JVM (query planner + dispatcher + Fleet panel)</small></td>
     <td><code>8085</code></td>
@@ -4766,7 +4766,7 @@ function fleetRowHtml(s) {
     <td style="text-align:right; white-space:nowrap;">
       <button id="fleet-start-${esc(s.name)}" ${canStart?'':'disabled'}
               style="margin:0 0.15rem; padding:0.1rem 0.5rem;"
-              title="${canStart?'Spawn java -jar in the driver JVM (JDWP enabled)':'Already up, or jar missing'}">▶ start</button>
+              title="${canStart?'Spawn java -jar in the driver JVM (JDWP only if hitorro.fleet.jdwp.enabled=true)':'Already up, or jar missing'}">▶ start</button>
       <button id="fleet-stop-${esc(s.name)}" ${canStop?'':'disabled'} class="secondary outline"
               style="margin:0 0.15rem; padding:0.1rem 0.5rem;"
               title="Kill the process the driver spawned">■ stop</button>
