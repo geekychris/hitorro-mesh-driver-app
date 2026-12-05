@@ -90,6 +90,21 @@ class ApiAuthTest {
         mvc.perform(get("/actuator/metrics")).andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void unknownPathWithTokenIs404() throws Exception {
+        mvc.perform(get("/no/such/path").header("Authorization", "Bearer " + TOKEN))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void unknownPathWithoutTokenIs401() throws Exception {
+        mvc.perform(get("/no/such/path")).andExpect(status().isUnauthorized())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .header().exists("WWW-Authenticate"));
+        mvc.perform(get("/no/such/path").header("Authorization", "Bearer nope"))
+                .andExpect(status().isUnauthorized());
+    }
+
     private static String basic(String user, String pass) {
         return "Basic " + Base64.getEncoder().encodeToString((user + ":" + pass).getBytes());
     }
