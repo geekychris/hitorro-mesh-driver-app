@@ -3,6 +3,7 @@
  */
 package com.hitorro.mesh.driver.app.security;
 
+import jakarta.servlet.DispatcherType;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -63,6 +64,9 @@ public class ApiTokenSecurityConfig {
             .formLogin(AbstractHttpConfigurer::disable)
             .logout(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(a -> a
+                // The container's /error forward carries no security context (stateless), so without this an
+                // authenticated 404/500 is rewritten to 401. The first dispatch is still authenticated.
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/", "/ui", "/ui/**", "/favicon.ico").permitAll()
                 .anyRequest().authenticated())
