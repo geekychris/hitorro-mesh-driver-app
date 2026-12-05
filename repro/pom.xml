@@ -25,7 +25,7 @@
                 <configuration>
                     <release>21</release>
                     <includes><include>**/fleet/FleetRegistry.java</include></includes>
-                    <testIncludes><testInclude>**/fleet/FleetJdwpBindingTest.java</testInclude></testIncludes>
+                    <testIncludes><testInclude>**/fleet/FleetJdwpBindingTest.java</testInclude><testInclude>**/fleet/FleetManifestJdwpTest.java</testInclude></testIncludes>
                 </configuration>
             </plugin>
             <plugin>

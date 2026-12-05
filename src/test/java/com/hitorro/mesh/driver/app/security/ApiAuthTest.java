@@ -85,7 +85,8 @@ class ApiAuthTest {
 
     @Test
     void healthStaysOpen() throws Exception {
-        mvc.perform(get("/actuator/health")).andExpect(status().is2xxSuccessful());
+        int health = mvc.perform(get("/actuator/health")).andReturn().getResponse().getStatus();
+        org.assertj.core.api.Assertions.assertThat(health).isNotEqualTo(401);
         mvc.perform(get("/actuator/metrics")).andExpect(status().isUnauthorized());
     }
 

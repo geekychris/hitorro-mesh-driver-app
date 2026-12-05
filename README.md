@@ -24,5 +24,10 @@ processes and submit pipelines, so do not expose the driver without it.
 
 **JDWP.** Child JVMs started by the driver (`POST /mesh/fleet/services/{name}/start`) run *without* a debug
 agent. To opt in for local development set `hitorro.fleet.jdwp.enabled=true` (env `HITORRO_FLEET_JDWP_ENABLED=true`);
-the agent then binds `127.0.0.1:<debugPort>` only. The generated K8s/Orion manifests and the `cli` launch command
-also use the loopback bind; attach remotely through `kubectl port-forward`.
+the agent then binds `127.0.0.1:<debugPort>` only. The generated K8s/Orion manifests contain no debug agent or
+debug port; the `cli` launch command (explicit local-debug helper) uses the loopback bind.
+
+**Production.** Always set `HITORRO_MESH_SECURITY_TOKEN` explicitly. A generated token is logged in clear text and
+differs per instance, so with several replicas an unset token will not work behind a load balancer.
+**Browser UI.** `EventSource` (live sync/query streams) cannot send an `Authorization` header, so the UI relies on the
+browser's cached Basic credentials: open any API URL once (or accept the login prompt) and enter any user name plus the token.
