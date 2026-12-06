@@ -4773,7 +4773,7 @@ function fleetRowHtml(s) {
       <button id="fleet-logs-${esc(s.name)}" class="secondary outline"
               style="margin:0 0.15rem; padding:0.1rem 0.5rem;">📜 logs</button>
       <button id="fleet-local-${esc(s.name)}" class="secondary outline"
-              style="margin:0 0.15rem; padding:0.1rem 0.5rem;" title="Shell one-liner (JDWP on)">$_ cli</button>
+              style="margin:0 0.15rem; padding:0.1rem 0.5rem;" title="Shell one-liner">$_ cli</button>
       <button id="fleet-idea-${esc(s.name)}" class="secondary outline"
               style="margin:0 0.15rem; padding:0.1rem 0.5rem;" title="IntelliJ IDEA run-configuration XML">💡 IntelliJ</button>
       <button id="fleet-k8s-${esc(s.name)}" class="secondary outline"

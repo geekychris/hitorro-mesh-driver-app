@@ -293,17 +293,23 @@ public final class FleetRegistry {
                 m.healthPath(), m.defaultPort());
     }
 
-    /** Materialize a local-dev launch command for a fleet member (JDWP on). */
+    /** Local-dev launch command; no JDWP agent (opt-in only, see the overload). */
     public static String localLaunchCommand(FleetMember m) {
+        return localLaunchCommand(m, false);
+    }
+
+    /** Local-dev launch command; JDWP (loopback only) is included only when {@code jdwp} is true. */
+    public static String localLaunchCommand(FleetMember m, boolean jdwp) {
         Path jar = resolveJar(m);
         String jarPath = jar != null ? jar.toString() : "<jar-not-found: build " + m.name() + " first>";
         String env = m.defaultEnv().entrySet().stream()
                 .map(e -> e.getKey() + "=" + quote(e.getValue()))
                 .collect(Collectors.joining(" "));
         String args = String.join(" ", m.defaultArgs());
-        return "%sjava %s -jar %s %s".formatted(
+        String jdwpPart = String.join(" ", jdwpArgs(m, jdwp));
+        return "%sjava %s-jar %s %s".formatted(
                 env.isEmpty() ? "" : env + " ",
-                jdwpArg(m),
+                jdwpPart.isEmpty() ? "" : jdwpPart + " ",
                 jarPath, args);
     }
 
