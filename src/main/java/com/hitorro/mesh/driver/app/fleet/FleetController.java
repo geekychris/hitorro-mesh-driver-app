@@ -39,6 +39,9 @@ public class FleetController {
             .connectTimeout(Duration.ofMillis(400))
             .build();
 
+    @org.springframework.beans.factory.annotation.Value("${hitorro.fleet.jdwp.enabled:false}")
+    private boolean jdwpEnabled;
+
     private final FleetProcessManager pm;
 
     public FleetController(FleetProcessManager pm) { this.pm = pm; }
@@ -131,7 +134,7 @@ public class FleetController {
         if (m == null) return ResponseEntity.notFound().build();
         String body = switch (target.toLowerCase()) {
             case "orion" -> FleetRegistry.orionManifest(m);
-            case "local", "shell" -> FleetRegistry.localLaunchCommand(m);
+            case "local", "shell" -> FleetRegistry.localLaunchCommand(m, jdwpEnabled);
             case "intellij", "idea" -> FleetRegistry.intellijRunConfig(m);
             default -> FleetRegistry.k8sManifest(m);
         };
