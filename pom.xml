@@ -629,7 +629,7 @@
         <dependency>
             <groupId>com.hitorro</groupId>
             <artifactId>hitorro-mesh-datasets</artifactId>
-            <version>4.0.0</version>
+            <version>4.0.1</version>
         </dependency>
 
         <!-- DAG pipeline framework — self-contained (Jackson + optional Spring).
